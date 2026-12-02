@@ -23,7 +23,7 @@ export type ExportEvent = {
 };
 
 export type ExportMode = "new" | "selected" | "all";
-/** The lowest level an account sends to RevControl (`accounts.export_min_level`). */
+/** The lowest level an account exports (`accounts.export_min_level`). */
 export type ExportMinLevel = "Low" | "Medium" | "High";
 export type ExportSnapshot = { eventId: string; hotelId: string; title: string; startDate: string; endDate: string; hotelCode: string; importance: "Low" | "Medium" | "High"; status: string; manual: boolean };
 

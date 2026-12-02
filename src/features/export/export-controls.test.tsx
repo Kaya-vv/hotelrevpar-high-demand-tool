@@ -21,7 +21,7 @@ it("lists events from the account's minimum level up and sends no level of its o
   rerender(<ExportControls {...props} minLevel="Low" events={[ready, announcement, laag]} />);
   expect(titles()).toEqual(["Future Congress", "Ready Congress", "Small Show"]);
   expect(document.querySelector(".export-event-table .importance.low")?.textContent).toBe("Laag");
-  fireEvent.click(screen.getByRole("button", { name: "Download voor RevControl" }));
+  fireEvent.click(screen.getByRole("button", { name: "Download Excel" }));
   await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
   expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ from: props.from, to: props.to, hotelIds: ["hotel"], mode: "new", selectedPairs: [], requestKey: expect.any(String) });
   await screen.findByRole("alert");
@@ -49,7 +49,7 @@ it("groups hotels and keeps workbook details collapsed", () => {
 
 it("requires deliberate selection for re-export, Medium events included", () => {
   render(<ExportControls {...props} events={[ready, announcement]} reexport />);
-  expect(screen.getByText(/Opnieuw importeren kan duplicaten/)).toBeVisible();
+  expect(screen.getByText(/Opnieuw exporteren kan dubbele events geven/)).toBeVisible();
   expect(screen.getByRole("button", { name: "Bewust opnieuw exporteren" })).toBeDisabled();
   fireEvent.click(screen.getByLabelText("Alle 2 events selecteren"));
   expect(screen.getByText("2 events klaar voor export")).toBeVisible();
@@ -61,10 +61,10 @@ it("refreshes a conflicting selection without automatically submitting another e
   const fetch = vi.fn().mockResolvedValue({ ok: false, status: 409, json: async () => ({}) });
   vi.stubGlobal("fetch", fetch);
   const { rerender } = render(<ExportControls {...props} events={[ready]} />);
-  fireEvent.click(screen.getByRole("button", { name: "Download voor RevControl" }));
+  fireEvent.click(screen.getByRole("button", { name: "Download Excel" }));
   await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
   rerender(<ExportControls {...props} events={[{ ...ready, hotels: [{ ...ready.hotels[0], exportedAt: "2026-09-13" }] }]} />);
   expect(screen.getByText(/De beschikbaarheid is veranderd/)).toBeVisible();
-  expect(screen.getByRole("button", { name: "Download voor RevControl" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Download Excel" })).toBeDisabled();
   expect(fetch).toHaveBeenCalledOnce();
 });

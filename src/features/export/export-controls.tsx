@@ -77,8 +77,8 @@ export function ExportControls({ events, hotelIds, hotelNames, from, to, minLeve
   }
 
   return <section className="panel export-preview">
-    <div className="export-section-heading"><h2>{reexport ? "Events opnieuw exporteren" : "Nieuwe events"}</h2><p className="muted">{reexport ? "Selecteer de events die je nogmaals wilt importeren." : "Eerder geëxporteerde events worden automatisch overgeslagen."}</p></div>
-    {reexport && <p className="notice">Opnieuw importeren kan duplicaten in RevControl veroorzaken. Bestaande vermeldingen worden niet bijgewerkt. Wil je hetzelfde bestand? Download het bij Eerdere exports.</p>}
+    <div className="export-section-heading"><h2>{reexport ? "Events opnieuw exporteren" : "Nieuwe events"}</h2><p className="muted">{reexport ? "Selecteer de events die je nogmaals wilt exporteren." : "Eerder geëxporteerde events worden automatisch overgeslagen."}</p></div>
+    {reexport && <p className="notice">Opnieuw exporteren kan dubbele events geven als je het bestand in een ander systeem importeert. Events die daar al staan, worden niet bijgewerkt. Wil je hetzelfde bestand? Download het bij Eerdere exports.</p>}
     <fieldset disabled={locked} className="export-selection"><legend className="visually-hidden">Events per hotel</legend>
       {reexport && rows.length > 0 && <label className="export-row-toggle export-select-all"><input type="checkbox" checked={rows.every(({ key }) => selected.includes(key))} onChange={(e) => setSelected(e.target.checked ? [...new Set([...selected, ...rows.map(({ key }) => key)])] : selected.filter((key) => !rows.some((row) => row.key === key)))} />Alle {rows.length} events selecteren</label>}
       {eventTable(rows)}
@@ -86,16 +86,16 @@ export function ExportControls({ events, hotelIds, hotelNames, from, to, minLeve
     </fieldset>
     {workbookRows.length > 0 && <details className="export-disclosure export-file-details">
       <summary>Bekijk bestandsdetails</summary>
-      <p className="muted">{workbookRows.length} Excel-rijen. Piek wordt in RevControl als Hoog geëxporteerd.</p>
+      <p className="muted">{workbookRows.length} Excel-rijen. Piek staat in het bestand als Hoog. Zo kun je het bestand ook direct in RevControl importeren.</p>
       <div className="table-wrap"><table><thead><tr><th>Event</th><th>Start</th><th>Einde</th><th>Niveau</th><th>Hotelcodes</th></tr></thead><tbody>{workbookRows.slice(0, 20).map((row, index) => <tr key={index}><td>{row.event}</td><td>{row.startDate.toISOString().slice(0, 10)}</td><td>{row.endDate.toISOString().slice(0, 10)}</td><td>{demandLabels[row.importance]}</td><td>{row.hotels}</td></tr>)}</tbody></table>{workbookRows.length > 20 && <p>Het voorbeeld toont de eerste 20 rijen.</p>}</div>
     </details>}
     <div className="export-action-bar">
       <div className="export-action-summary"><strong>{preview.length} {preview.length === 1 ? "event" : "events"} klaar voor export</strong><span className="muted"> · {hotelIds.length} {hotelIds.length === 1 ? "hotel" : "hotels"}</span>
         {notice && <p role="status">{notice}</p>}
         {error && <p role="alert">{error}</p>}
-        {download && <p role="status">Bestand aangemaakt. Importeer het in RevControl. <a href={download}>Opnieuw downloaden</a></p>}
+        {download && <p role="status">Bestand gedownload. <a href={download}>Opnieuw downloaden</a></p>}
       </div>
-      <button className="primary export-submit" type="button" onClick={create} disabled={locked || !workbookRows.length}>{busy ? "Bestand maken…" : refreshing ? "Selectie bijwerken…" : reexport ? "Bewust opnieuw exporteren" : "Download voor RevControl"}</button>
+      <button className="primary export-submit" type="button" onClick={create} disabled={locked || !workbookRows.length}>{busy ? "Bestand maken…" : refreshing ? "Selectie bijwerken…" : reexport ? "Bewust opnieuw exporteren" : "Download Excel"}</button>
     </div>
   </section>;
 }

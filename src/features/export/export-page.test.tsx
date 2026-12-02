@@ -27,7 +27,7 @@ it("offers original downloads directly and expands only changed-event details", 
   render(await ExportPage({ searchParams: Promise.resolve({ view: "history" }) }));
   expect(screen.getByRole("link", { name: "Opnieuw downloaden" })).toHaveAttribute("href", "/api/export/batch");
   fireEvent.click(screen.getByText("1 event gewijzigd sinds export"));
-  expect(screen.getByText(/Controleer en pas de bestaande vermelding/)).toBeVisible();
+  expect(screen.getByText(/Pas het event daar zelf aan/)).toBeVisible();
   expect(screen.getByRole("link", { name: "Nieuwe export van eerdere events" })).toHaveAttribute("href", expect.stringContaining("view=reexport"));
 });
 

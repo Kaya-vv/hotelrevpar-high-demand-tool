@@ -24,7 +24,7 @@ function snapshotLabel(snapshot: ExportSnapshot | null) {
 export default async function ExportPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { accountId, viewedAccountName, viewingOtherAccount, viewedTrialEndsAt } = await requireViewedAccount();
   if (viewingOtherAccount)
-    return <OwnAccountOnly accountName={viewedAccountName} page="Exporteren naar RevControl" />;
+    return <OwnAccountOnly accountName={viewedAccountName} page="Events exporteren" />;
   const params = await searchParams;
   const scope = await getHotelScope(accountId);
   const horizonEnd = trialHorizonEnd(viewedTrialEndsAt);
@@ -45,7 +45,7 @@ export default async function ExportPage({ searchParams }: { searchParams: Promi
   const pageLink = (page: number) => `${viewLink("history")}&historyPage=${page}`;
   const changed = history.filter((batch) => batch.items.some((item) => item.latest && item.changed)).length;
   return <div className="export-page">
-    <header className="page-title"><span className="eyebrow">RevControl</span><h1>Exporteren naar RevControl</h1><p>Download je events en importeer het bestand in RevControl.</p></header>
+    <header className="page-title"><span className="eyebrow">Exporteren</span><h1>Events exporteren</h1><p>Download je events als Excel-bestand: voor je eigen overzicht, je team of om in een ander systeem te importeren.</p><p className="muted">Werk je met een revenue management systeem, zoals RevControl? Koppel het via <Link href="/account">Account</Link>, dan haalt het je events automatisch op en hoef je niets te downloaden.</p></header>
     <ExportTabs initialView={view} hrefs={{ new: `${viewLink("new")}${page > 0 ? `&historyPage=${page}` : ""}`, history: `${viewLink("history")}${page > 0 ? `&historyPage=${page}` : ""}`, settings: viewLink("settings") }} />
     <ExportFilters hotels={scope.hotels} hotelIds={selectedHotelIds} from={range.start} to={range.end} horizonEnd={horizonEnd} view={view}>
       {!scope.hotels.length ? <p className="panel">Voeg eerst een hotel toe.</p> : !selectedHotelIds.length ? <p className="panel">Kies een hotel via Aanpassen om de beschikbare events te bekijken.</p> : <>
@@ -55,14 +55,14 @@ export default async function ExportPage({ searchParams }: { searchParams: Promi
         </ExportPanel>
         <ExportPanel tab="history"><section className="panel export-history" aria-labelledby="export-history-title">
           <div className="export-history-heading"><div><h2 id="export-history-title">Eerdere exports</h2><p className="muted">Download een opgeslagen bestand opnieuw.</p></div><Link className="secondary" href={viewLink("reexport")}>Nieuwe export van eerdere events</Link></div>
-          <p className="muted">We houden bij welke bestanden zijn gemaakt. Of ze in RevControl zijn geïmporteerd, is hier niet bekend.</p>
+          <p className="muted">We houden bij welke bestanden je hebt gedownload. Wat je daarna met een bestand doet, zien we niet.</p>
           {!history.length && <div className="export-empty"><h3>Nog geen exports</h3><p>Je bestanden verschijnen hier na je eerste download.</p></div>}
           {history.map((batch) => {
             const selection = batch.selection as { from: string; to: string; hotelIds: string[] };
             const changes = batch.items.filter((item) => item.latest && item.changed);
             return <article className="export-history-item" key={batch.id}>
               <div className="export-history-heading"><div><h3>{new Date(batch.created_at).toLocaleString("nl-NL", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Amsterdam" })}</h3><p className="muted">{selection.hotelIds.map((id) => hotelNames[id] ?? "Hotel").join(", ")} · {new Set(batch.items.map((item) => item.previous.eventId)).size} events</p><p className="muted">{exportPeriod(selection.from, selection.to)}</p></div><a className="secondary" href={`/api/export/${batch.id}`}>Opnieuw downloaden</a></div>
-              {changes.length > 0 && <details className="export-disclosure export-history-changes"><summary>{changes.length} {changes.length === 1 ? "event gewijzigd" : "events gewijzigd"} sinds export</summary><p>Controleer en pas de bestaande vermelding in RevControl aan. Een nieuwe import werkt deze niet bij.</p>{changes.map((item, index) => <div className="export-history-change" key={index}><strong>{item.previous.title} · {hotelNames[item.previous.hotelId]}</strong><p>Toen: {snapshotLabel(item.previous)}</p><p>Nu: {snapshotLabel(item.snapshot)}{!item.eligible ? " · Niet meer exporteerbaar" : ""}</p></div>)}</details>}
+              {changes.length > 0 && <details className="export-disclosure export-history-changes"><summary>{changes.length} {changes.length === 1 ? "event gewijzigd" : "events gewijzigd"} sinds export</summary><p>Heb je dit bestand in een ander systeem geïmporteerd? Pas het event daar zelf aan. Een nieuwe export werkt het daar niet bij.</p>{changes.map((item, index) => <div className="export-history-change" key={index}><strong>{item.previous.title} · {hotelNames[item.previous.hotelId]}</strong><p>Toen: {snapshotLabel(item.previous)}</p><p>Nu: {snapshotLabel(item.snapshot)}{!item.eligible ? " · Niet meer exporteerbaar" : ""}</p></div>)}</details>}
               <details className="export-disclosure"><summary>Bekijk inhoud</summary><ul>{batch.items.map((item, index) => <li key={index}>{item.previous.title} · {hotelNames[item.previous.hotelId]} · {exportPeriod(item.previous.startDate, item.previous.endDate)}</li>)}</ul></details>
             </article>;
           })}

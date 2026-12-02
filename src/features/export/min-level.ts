@@ -12,7 +12,7 @@ export const exportMinLevelLabels: Record<ExportMinLevel, string> = {
 
 export type ExportSettings = { minLevel: ExportMinLevel; publicHolidays: boolean; schoolHolidays: boolean };
 
-/** What this account sends to RevControl, in the Excel export and through the API. */
+/** What this account exports, in the Excel export and through the API. */
 export async function loadExportSettings(client: SupabaseClient<Database>, accountId: string): Promise<ExportSettings> {
   const { data, error } = await client.from("accounts")
     .select("export_min_level, export_public_holidays, export_school_holidays").eq("id", accountId).single();
